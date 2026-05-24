@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Computer Use — Doğru Yol</title>
+<style>
+:root {
+  --bg: #ede9d8;
+  --bg-card: #f5f1e3;
+  --bg-card-alt: #e6e0cd;
+  --bg-deep: #d8d3c0;
+  --text: #1a1a1a;
+  --text-2: #4a4842;
+  --text-3: #7d7a72;
+  --text-4: #afaba0;
+  --border: rgba(26, 26, 26, 0.08);
+  --border-strong: rgba(26, 26, 26, 0.14);
+  --accent: #c97b5a;
+  --accent-deep: #a85e3f;
+  --accent-soft: rgba(201, 123, 90, 0.12);
+  --danger: #b8473d;
+  --danger-soft: rgba(184, 71, 61, 0.08);
+  --success: #6b8e5a;
+  --success-soft: rgba(107, 142, 90, 0.1);
+  --mono: 'SF Mono', 'Menlo', 'Monaco', 'Courier New', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(201, 123, 90, 0.05) 0%, transparent 45%),
+    radial-gradient(circle at 88% 82%, rgba(168, 94, 63, 0.04) 0%, transparent 45%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 3px;
+  background: rgba(26, 26, 26, 0.06);
+  z-index: 100;
+}
+.progress-bar {
+  height: 100%;
+  background: var(--accent);
+  width: 0%;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.scene {
+  position: relative;
+  z-index: 5;
+  min-height: 100vh;
+  padding: 70px 90px 70px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.scene-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 28px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+.scene-num {
+  font-size: 12px;
+  color: var(--text-3);
+  letter-spacing: 0.15em;
+  font-weight: 500;
+}
+.scene-num .dot {
+  color: var(--accent);
+  margin: 0 6px;
+}
+.scene-num .label {
+  color: var(--text-2);
+}
+.scene-meta {
+  font-size: 11px;
+  color: var(--text-3);
+  letter-spacing: 0.1em;
+}
+
+h1 {
+  font-size: 62px;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  margin-bottom: 22px;
+  color: var(--text);
+}
+h1 .accent { color: var(--accent); }
+
+h2 {
+  font-size: 42px;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  margin-bottom: 22px;
+  color: var(--text);
+}
+h2 .accent { color: var(--accent); }
+
+.lead {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--text-2);
+  max-width: 1100px;
+  margin-bottom: 22px;
+  font-weight: 400;
+}
+.lead.big {
+  font-size: 22px;
+  color: var(--text);
+  font-weight: 500;
+  line-height: 1.45;
+}
+.lead strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.lead .accent { color: var(--accent-deep); font-weight: 600; }
+.lead .danger { color: var(--danger); font-weight: 600; }
+.lead .success { color: var(--success); font-weight: 600; }
+
+.subtitle {
+  font-size: 12px;
+  color: var(--text-3);
+  letter-spacing: 0.12em;
+  margin-bottom: 18px;
+  text-transform: uppercase;
+}
+
+.tag-line {
+  display: inline-block;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  margin-bottom: 18px;
+  border: 1px solid rgba(201, 123, 90, 0.25);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* Layouts */
+.two-col {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+.two-col.split {
+  grid-template-columns: 1fr 1fr;
+}
+
+.aside {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+}
+.aside h4 {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  margin-bottom: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.aside .row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 13px;
+}
+.aside .row:last-child { border-bottom: none; }
+.aside .row .k { color: var(--text-2); }
+.aside .row .v { color: var(--text); font-weight: 600; }
+
+.callout {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  padding: 16px 22px;
+  margin: 16px 0;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.callout strong { color: var(--text); }
+.callout.danger { border-left-color: var(--danger); }
+.callout.success { border-left-color: var(--success); }
+
+/* Quote */
+.quote {
+  font-size: 26px;
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--text);
+  margin: 18px 0;
+  padding: 18px 0 18px 28px;
+  border-left: 3px solid var(--accent);
+  letter-spacing: -0.01em;
+  max-width: 1000px;
+}
+.quote .accent {
+  color: var(--accent-deep);
+  font-weight: 600;
+}
+.quote .struck {
+  color: var(--text-3);
+  text-decoration: line-through;
+  font-weight: 400;
+}
+
+/* Pain timeline */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 18px 0;
+  max-width: 900px;
+}
+.timeline .step {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.timeline .step .when {
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.timeline .step .what {
+  font-size: 15px;
+  color: var(--text);
+}
+.timeline .step.bad { border-color: rgba(184, 71, 61, 0.25); background: var(--danger-soft); }
+.timeline .step.bad .when { color: var(--danger); }
+.timeline .step.good { border-color: rgba(107, 142, 90, 0.3); background: var(--success-soft); }
+.timeline .step.good .when { color: var(--success); }
+
+/* Stat block */
+.stat-row {
+  display: flex;
+  gap: 60px;
+  align-items: baseline;
+  margin: 22px 0;
+}
+.stat .num {
+  font-size: 124px;
+  font-weight: 700;
+  line-height: 0.92;
+  color: var(--accent);
+  letter-spacing: -0.06em;
+  margin-bottom: 10px;
+}
+.stat .label {
+  font-size: 14px;
+  color: var(--text-2);
+  font-weight: 400;
+  max-width: 380px;
+  line-height: 1.5;
+}
+.stat .sublabel {
+  font-size: 11px;
+  color: var(--text-3);
+  letter-spacing: 0.1em;
+  margin-top: 4px;
+  text-transform: uppercase;
+}
+
+.fail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 24px;
+  max-width: 1100px;
+}
+.fail-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+}
+.fail-item .pct {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--danger);
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+.fail-item .name {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.fail-item .why {
+  font-size: 12px;
+  color: var(--text-3);
+  line-height: 1.4;
+}
+
+/* Loop diagram */
+.loop {
+  display: grid;
+  grid-template-columns: 1fr 40px 1fr 40px 1fr 40px 1fr;
+  gap: 0;
+  align-items: stretch;
+  margin: 24px 0;
+  max-width: 1200px;
+}
+.loop-step {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  position: relative;
+}
+.loop-step .num {
+  font-size: 10px;
+  color: var(--accent);
+  letter-spacing: 0.15em;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+.loop-step .title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+  letter-spacing: -0.01em;
+}
+.loop-step .desc {
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+.loop-step .meta {
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: 0.08em;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+.loop-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  font-size: 20px;
+  font-weight: 300;
+}
+
+/* Personas */
+.personas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 20px 0;
+  max-width: 1200px;
+}
+.persona {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px 24px;
+  position: relative;
+}
+.persona .tag {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  margin-bottom: 12px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.persona .who {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.persona .why {
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+.persona .price {
+  font-size: 11px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  color: var(--text);
+  font-weight: 600;
+}
+.persona .price .val { color: var(--accent-deep); }
+
+/* NOT FOR box */
+.not-for {
+  margin-top: 18px;
+  background: rgba(184, 71, 61, 0.04);
+  border: 1px dashed rgba(184, 71, 61, 0.3);
+  border-radius: 12px;
+  padding: 16px 22px;
+  font-size: 12px;
+  color: var(--text-2);
+  max-width: 1100px;
+}
+.not-for strong { color: var(--danger); font-weight: 700; }
+
+/* Code */
+.code {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px 26px;
+  font-size: 13px;
+  line-height: 1.85;
+  max-width: 1100px;
+  margin: 16px 0;
+  overflow-x: auto;
+}
+.code .ln {
+  color: var(--text-4);
+  margin-right: 14px;
+  user-select: none;
+  display: inline-block;
+  width: 16px;
+  text-align: right;
+}
+.code .kw { color: var(--accent-deep); font-weight: 600; }
+.code .str { color: var(--success); }
+.code .num { color: var(--accent); }
+.code .com { color: var(--text-3); }
+.code .bad {
+  background: rgba(184, 71, 61, 0.06);
+  border-left: 3px solid var(--danger);
+  padding-left: 12px;
+  margin-left: -15px;
+  display: block;
+}
+.code .good {
+  background: rgba(107, 142, 90, 0.07);
+  border-left: 3px solid var(--success);
+  padding-left: 12px;
+  margin-left: -15px;
+  display: block;
+}
+.code .label {
+  display: inline-block;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  padding: 3px 9px;
+  border-radius: 4px;
+  margin-right: 12px;
+  font-weight: 700;
+}
+.code .label.bad { background: rgba(184, 71, 61, 0.14); color: var(--danger); }
+.code .label.good { background: rgba(107, 142, 90, 0.16); color: var(--success); }
+
+/* Compare */
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 20px 0;
+  max-width: 1200px;
+}
+.compare .col {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px 26px;
+}
+.compare .col.bad { border-color: rgba(184, 71, 61, 0.25); background: var(--danger-soft); }
+.compare .col.good { border-color: rgba(107, 142, 90, 0.3); background: var(--success-soft); }
+.compare .col h3 {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+.compare .col.bad h3 { color: var(--danger); }
+.compare .col.good h3 { color: var(--success); }
+.compare .col .what {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+.compare .col .result {
+  font-size: 12px;
+  color: var(--text-2);
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* Model cards */
+.models {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 20px 0;
+  max-width: 1200px;
+}
+.model {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px 24px;
+  position: relative;
+}
+.model.featured {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 6px 18px rgba(201, 123, 90, 0.12);
+}
+.model.featured::before {
+  content: 'ÖNERİLEN';
+  position: absolute;
+  top: -10px;
+  left: 22px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-weight: 700;
+}
+.model .name {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+  letter-spacing: -0.02em;
+}
+.model .when {
+  font-size: 12px;
+  color: var(--text-2);
+  margin-bottom: 14px;
+  line-height: 1.55;
+}
+.model .specs {
+  display: flex;
+  gap: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.model .spec {
+  font-size: 11px;
+  color: var(--text-3);
+  letter-spacing: 0.04em;
+}
+.model .spec strong {
+  color: var(--accent-deep);
+  font-weight: 700;
+  display: block;
+  font-size: 13px;
+}
+
+/* Number list */
+.numlist {
+  margin: 16px 0;
+  max-width: 1100px;
+}
+.numlist .item {
+  display: flex;
+  align-items: flex-start;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 24px;
+}
+.numlist .item:last-child { border-bottom: none; }
+.numlist .item .n {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--accent);
+  min-width: 44px;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+.numlist .item .body {
+  flex: 1;
+  padding-top: 2px;
+}
+.numlist .item .title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+  letter-spacing: -0.01em;
+}
+.numlist .item .desc {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+.numlist .item .extra {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-top: 4px;
+  font-style: italic;
+}
+
+/* Pull quote */
+.pull {
+  font-size: 18px;
+  color: var(--text);
+  font-weight: 500;
+  padding: 18px 24px;
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  max-width: 1000px;
+  margin: 16px 0;
+  line-height: 1.5;
+}
+.pull .src {
+  display: block;
+  font-size: 11px;
+  color: var(--text-3);
+  margin-top: 8px;
+  letter-spacing: 0.1em;
+}
+
+/* Hint */
+.hint {
+  position: fixed;
+  bottom: 20px;
+  right: 28px;
+  z-index: 100;
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: 0.08em;
+}
+.hint .key {
+  border: 1px solid var(--border-strong);
+  padding: 3px 8px;
+  border-radius: 4px;
+  margin: 0 3px;
+  color: var(--text-2);
+  background: var(--bg-card);
+  font-weight: 500;
+}
+
+/* Draw layer */
+#draw-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+body.draw-mode #draw-canvas {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+body.draw-mode * {
+  cursor: crosshair !important;
+}
+
+.draw-toolbar {
+  position: fixed;
+  bottom: 20px;
+  left: 28px;
+  z-index: 101;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--text-2);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+.draw-toolbar .status {
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding-right: 6px;
+  border-right: 1px solid var(--border);
+  color: var(--text-3);
+}
+.draw-toolbar.on .status { color: var(--accent-deep); }
+.draw-toolbar .swatch {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: border-color 0.15s;
+}
+.draw-toolbar .swatch.active {
+  border-color: var(--text);
+  transform: scale(1.1);
+}
+.draw-toolbar .ctrl {
+  font-size: 10px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  letter-spacing: 0.05em;
+}
+.draw-toolbar .ctrl:hover { background: var(--bg-deep); }
+.draw-toolbar .key-hint {
+  font-size: 9px;
+  color: var(--text-4);
+  letter-spacing: 0.08em;
+  margin-left: 6px;
+}
+
+/* Reveal */
+.reveal {
+  opacity: 0 !important;
+  transform: translateY(12px);
+  transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.reveal.shown {
+  opacity: 1 !important;
+  transform: translateY(0);
+}
+
+@media (max-width: 1100px) {
+  .scene { padding: 50px 32px; }
+  h1 { font-size: 44px; }
+  h2 { font-size: 30px; }
+  .two-col, .two-col.split { grid-template-columns: 1fr; }
+  .loop, .personas, .compare, .models, .fail-grid { grid-template-columns: 1fr; }
+  .loop-arrow { display: none; }
+  .stat .num { font-size: 80px; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+<canvas id="draw-canvas"></canvas>
+
+<div class="draw-toolbar" id="drawToolbar">
+  <span class="status" id="drawStatus">çizim: kapalı</span>
+  <div class="swatch active" style="background: #c97b5a;" data-color="#c97b5a" title="terracotta"></div>
+  <div class="swatch" style="background: #b8473d;" data-color="#b8473d" title="kırmızı"></div>
+  <div class="swatch" style="background: #6b8e5a;" data-color="#6b8e5a" title="yeşil"></div>
+  <div class="swatch" style="background: #1a1a1a;" data-color="#1a1a1a" title="siyah"></div>
+  <span class="ctrl" id="clearBtn">temizle</span>
+  <span class="ctrl" id="undoBtn">geri al</span>
+  <span class="key-hint">D çiz · C temizle · Z geri al</span>
+</div>
+
+<div class="hint">
+  <span class="key">space</span> ilerle
+  <span class="key">←</span> geri
+  <span class="key">r</span> reset
+  <span class="key">d</span> çizim
+</div>
+
+<!-- 1: TITLE -->
+<section class="scene">
+  <div class="scene-header">
+    <div class="scene-num">01 <span class="dot">·</span> <span class="label">giriş</span></div>
+    <div class="scene-meta">14 sayfa · ~6 dk</div>
+  </div>
+  <h1>computer use<br/><span class="accent">doğru yol.</span></h1>
+  <div class="two-col">
+    <div>
+      <p class="lead big" style="margin-bottom: 18px;">
+        Claude'a bilgisayar kullandırma rehberi.
+        İlk denemende çoğunlukla çalışmıyor — sebebi 4 satır kod.
+      </p>
+      <p class="lead">
+        Anthropic'in resmi yazısını okudum, test ettim.
+        Kayma sorunu, model seçimi, görünmeyen maliyet, Teach Mode —
+        hepsi 5 dakikada burada.
+      </p>
+    </div>
+    <div class="aside">
+      <h4>bu sunumda ne var</h4>
+      <div class="row"><span class="k">kayma sorunu</span><span class="v">02 – 08</span></div>
+      <div class="row"><span class="k">4 satırlık çözüm</span><span class="v">08</span></div>
+      <div class="row"><span class="k">model seçimi</span><span class="v">10</span></div>
+      <div class="row"><span class="k">gizli maliyet</span><span class="v">11</span></div>
+      <div class="row"><span class="k">teach mode</span><span class="v">12</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2: REAL-WORLD HOOK -->
+<section class="scene">
+  <div class="scene-header">
+    <div class="scene-num">02 <span class="dot">·</span> <span class="label">tanıdık hikaye</span></div>
+    <div class="scene-meta">bu acıyı yaşadıysan video sana</div>
+  </div>
+  <h2>her dev'in <span class="accent">başına gelen</span> şey</h2>
+  <p class="lead big" style="margin-bottom: 14px;">
+    Müşterin diyor ki: <strong>"Trendyol'da rakip fiyatlarımı her hafta listele."</strong>
+  </p>
+  <div class="timeline">
+    <div class="step"><div class="when">hafta 1</div><div class="what">Selenium script yazıyorsun. 3 saatte hazır, çalışıyor.</div></div>
+    <div class="step bad"><div class="when">hafta 6</div><div class="what">Trendyol arayüzü değişti, <strong>HTML class adları farklı</strong> — script kırıldı.</div></div>
+    <div class="step"><div class="when">hafta 7</div><div class="what">Yeniden yazıyorsun. Yine 3 saat, yine çalışıyor.</div></div>
+    <div class="step bad"><div class="when">hafta 14</div><div class="what">Tekrar UI güncellemesi, tekrar kırıldı. <strong>Müşteri sinirli.</strong></div></div>
+    <div class="step good"><div class="when">çözüm</div><div class="what">Computer Use: Claude butonu <strong>insan gibi</strong> görüyor, class adına bakmıyor.</div></div>
+  </div>
+  <p class="lead">
+    Selenium HTML kodunu okur, class değişince çuvallar.
+    Computer Use ekranı görür — butonu yazısından ve şeklinden tanır.
+    <strong class="accent">Site güncellense bile çalışmaya devam ediyor.</strong>
+  </p>
+</section>
+
+<!-- 3: %70 STAT -->
+<section class="scene">
+  <div class="scene-header">
+    <div class="scene-num">03 <span class="dot">·</span> <span class="label">sorun</span></div>
+    <div class="scene-meta">ilk denemede ne oluyor</div>
+  </div>
+  <h2>peki neden <span class="accent">tutmuyor?</span></h2>
+  <div class="stat-row">
+    <div class="stat">
+      <div class="num">%70</div>
+      <div class="sublabel">ilk denemede başarısız</div>
+      <div class="label">Tıklama butona değil yanına düşüyor. Çoğu kişi "model bozuk" diye düşünüyor — değil.</div>
+    </div>
+    <div style="flex: 1; padding-top: 20px;">
+      <p class="lead">
+        Aslında çözüm <strong>4 satır kod.</strong>
+        Bu 4 satır eksik olunca aynı görev tekrar tekrar düşüyor,
+        sen saatlerce neden olduğunu anlamaya çalışıyorsun.
+      </p>
+      <div class="callout">
+        Anthropic kendi rehberinde söylüyor: <strong>"Diğer her optimizasyondan daha çok iş yapar."</strong>
+      </div>
+    </div>
+  </div>
+  <p class="lead" style="margin-top: 8px; font-size: 14px; color: var(--text-3);">
+    Aşağıda: hataların %70'i bu üç tuzaktan geliyor →
+  </p>
+  <div class="fail-grid">
+    <div class="fail-item">
+      <div class="pct">~%55</div>
+      <div class="name">Çözünürlük uyumsuzluğu</div>
+      <div class="why">API içeride sessizce küçültüyor, koordinatlar farklı uzayda kalıyor.</div>
+    </div>
+    <div class="fail-item">
+      <div class="pct">~%10</div>
+      <div class="name">macOS Retina</div>
+      <div class="why">Fiziksel piksel ile mantıksal piksel farklı — tıklama 2× kayar.</div>
+    </div>
+    <div class="fail-item">
+      <div class="pct">~%5</div>
+      <div class="name">Mesaj sırası</div>
+      <div class="why">Görsel metinden önce gelirse Claude neyi aradığını bilmiyor.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4: WHAT IS IT -->
+<section class="scene">
+  <div class="scene-header">
+    <div class="scene-num">04 <span class="dot">·</span> <span class="label">tanım</span></div>
+    <div class="scene-meta">computer use api nedir</div>
+  </div>
+  <h2>peki bu <span class="accent">ne tam olarak?</span></h2>
+  <div class="two-col">
+    <div>
+      <p class="lead big">
+        <strong>Anthropic'in Computer Use API'ı.</strong>
+        Claude'a göz takmak gibi.
+      </p>
+      <p class="lead">
+        Sen Claude'a ekran görüntüsü yolluyorsun.
+        Claude bakıyor, <strong>"şurada Submit butonu var, click(640, 402)"</strong> diyor.
+        Senin kodun o noktaya tıklıyor. Sonra yeni screenshot alıp tekrar yolluyorsun — Claude
+        "bitti" diyene kadar bu döngü dönüyor.
+      </p>
+      <p class="lead">
+        Sonuçta <strong class="accent">tek bir API'dan</strong> tarayıcı, terminal,
+        masaüstündeki herhangi bir uygulamayı kontrol edebiliyorsun.
+        Her sisteme ayrı entegrasyon yazmana gerek kalmıyor.
+      </p>
+    </div>
+    <div class="aside">
+      <h4>neleri kontrol edebiliyor</h4>
+      <div class="row"><span class="k">tarayıcı (Chrome, Safari)</span><span class="v">✓</span></div>
+      <div class="row"><span class="k">terminal</span><span class="v">✓</span></div>
+      <div class="row"><span class="k">masaüstü uygulamaları</span><span class="v">✓ macOS / Win / Linux</span></div>
+      <div class="row"><span class="k">desteklenen aksiyonlar</span><span class="v">click, type, scroll, key</span></div>
+      <div class="row"><span class="k">tipik gecikme</span><span class="v">2 – 8 sn / adım</span></div>
+      <div class="row"><span class="k">en az kod</span><span class="v">~60 satır python</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5: THE LOOP -->
+<section class="scene">
+  <div class="scene-header">
+    <div class="scene-num">05 <span class="dot">·</span> <span class="label">akış</span></div>
+    <div class="scene-meta">her aksiyon 4 adımdan oluşuyor</div>
+  </div>
+  <h2>döngü <span class="accent">nasıl işliyor?</span></h2>
+  <p class="lead" style="margin-bottom: 14px; font-size: 16px;">
+    Bir görev (örn: "form doldur") tipik olarak 6-12 turdan oluşuyor. Her tur dört adımlı:
+  </p>
+  <div class="loop">
+    <div class="loop-step">
+      <div class="num">01 · YAKALA</div>
+      <div class="title">ekran görüntüsü al</div>
+      <div class="desc">PIL ile screenshot, PNG'ye çevir, base64'e encode et.</div>
+      <div class="meta">~50 ms</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="num">02 · YOLLA</div>
+      <div class="title">api'a gönder</div>
+      <div class="desc">Görüntü + görev metni + computer tool tanımı paketlenir.</div>
+      <div class="meta">~2 – 6 sn</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="num">03 · OKU</div>
+      <div class="title">cevabı çöz</div>
+      <div class="desc">Tool_use bloğunu aç, aksiyon ve koordinat çıkar.</div>
+      <div class="meta">~5 ms</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="num">04 · UYGULA</div>
+      <div class="title">aksiyonu yap</div>
+      <div class="desc">pyautogui ile tıkla / yaz / kaydır, sonra ekranın güncellenmesini bekle.</div>
+      <div class="meta">~1 – 2 sn</div>
+    </div>
+  </div>
+  <div class="two-col">
+    <p class="lead">
+      Sonra <strong class="accent">başa dönüyor.</strong> Yeni screenshot, yeni komut.
+      Claude <strong>"bitti"</strong> dediğinde döngü duruyor.
+    </p>
+    <div class="callout">
+      <strong>Tipik bir görev:</strong> 6 – 12 tur · 1 – 2 dakika gerçek zaman · $0.10 – $0.30 maliyet.
+    </div>
+  </div>
+</section>
+
+<!-- 6: WHO USES IT -->
+<section class="scene">
+  <div class="scene-header">
+    <div class="scene-num">06 <span class="dot">·</span> <span class="label">kim için</span></div>
+    <div class="scene-meta">dört farklı profil</div>
+  </div>
+  <h2>kim kullanmalı, <span class="accent">kim ödüyor?</span></h2>
+  <p class="lead" style="margin-bottom: 14px;">
+    Açık konuşalım — bu özellik herkes için değil. Dört tipik kullanıcı profili var:
+  </p>
+  <div class="personas" style="grid-template-columns: repeat(4, 1fr);">
+    <div class="persona">
+      <div class="tag">01 · ŞİRKET</div>
+      <div class="who">back-office<br/>otomasyonu</div>
+      <div class="why">
+        Eski iç sistemler, API yok, Selenium kırılıyor.
+        10 kişi × 6 saat → yılda <strong>$300K</strong> manuel iş.
+      </div>
+      <div class="price">danışmanlık<br/><span class="val">$50K+ / proje</span></div>
+    </div>
+    <div class="persona">
+      <div class="tag">02 · QA</div>
+      <div class="who">test<br/>otomasyonu</div>
+      <div class="why">
+        Selenium yerine "şu kullanıcı yolunu test et" demek.
+        UI değişse bile çalışıyor.
+      </div>
+      <div class="price">SaaS<br/><span class="val">$2K – 10K / ay</span></div>
+    </div>
+    <div class="persona">
+      <div class="tag">03 · INDIE</div>
+      <div class="who">indie hacker<br/>ajanları</div>
+      <div class="why">
+        Email özetleyici, scraping, kişisel asistan.
+        Kendi ürününü kuranlar.
+      </div>
+      <div class="price">ürün<br/><span class="val">$10 – 50 / kullanıcı</span></div>
+    </div>
+    <div class="persona">
+      <div class="tag">04 · ÖĞRENCİ</div>
+      <div class="who">portfolio<br/>+ öğrenme</div>
+      <div class="why">
+        İş başvurusu robotu, ders sistemi takip, küçük freelance.
+        Para değil, <strong>deneyim</strong> önemli.
+      </div>
+      <div class="price">freelance<br/><span class="val">5 – 15K TL / ay</span></div>
+    </div>
+  </div>
+  <div class="not-for">
+    <strong>BUNUN İÇİN DEĞİL —</strong>
+    gerçek zamanlı uygulamalar (yavaş) ·
+    hız kritik işler (Selenium 10× hızlı) ·
+    API'sı olan sistemler (API'ı doğrudan çağır) ·
+    güvenlik kritik aksiyonlar (insan onayı şart)
+  </div>
+</section>
+
+<!-- 7: THE PROBLEM -->
+<section class="scene">
+  <div class="scene-header">
+    <div class="scene-num">07 <span class="dot">·</span> <span class="label">sebep</span></div>
+    <div class="scene-meta">çözünürlüğün arkasındaki gerçek</div>
+  </div>
+  <h2>tıklamalar neden <span class="accent">kayıyor?</span></h2>
+  <p class="lead big" style="margin-bottom: 14px;">
+    Tek sebep var: <strong class="accent">çözünürlük uyumsuzluğu.</strong>
+    Aşağıdaki iki tablo karşılaştırılınca anlaşılıyor.
+  </p>
+  <div class="two-col split">
+    <div class="aside">
+      <h4>1. senin yolladığın boyut</h4>
+      <div class="row"><span class="k">çözünürlük</span><span class="v">1920 × 1080</span></div>
+      <div class="row"><span class="k">megapiksel</span><span class="v">2.07 MP</span></div>
+      <div class="row"><span class="k">durum</span><span class="v" style="color:var(--success)">limit üstünde — sıkıntı ✗</span></div>
+    </div>
+    <div class="aside">
+      <h4>2. api'nin kabul ettiği üst sınır</h4>
+      <div class="row"><span class="k">sonnet 4.6 limiti</span><span class="v">1.15 MP</span></div>
+      <div class="row"><span class="k">opus 4.7 limiti</span><span class="v">3.75 MP</span></div>
+      <div class="row"><span class="k">limit aşılırsa</span><span class="v" style="color:var(--danger)">sessizce küçültür ✗</span></div>
+    </div>
+  </div>
+  <p class="lead" style="margin-top: 16px; margin-bottom: 8px; font-size: 14px; color: var(--text-3);">
+    İşte bu sessiz küçültme zinciri sonunda kaymaya dönüşüyor →
+  </p>
+  <div class="timeline">
+    <div class="step bad"><div class="when">adım 1</div><div class="what">Sen 1920×1080 yolluyorsun. API içeride sessizce <strong>1280×720</strong>'ye düşürüyor.</div></div>
+    <div class="step bad"><div class="when">adım 2</div><div class="what">Claude küçük resime bakıyor, koordinatı <strong>küçük uzayda</strong> veriyor.</div></div>
+    <div class="step bad"><div class="when">adım 3</div><div class="what">Sen <strong>büyük uzayda</strong> tıklıyorsun. İki ölçek tutmuyor → <strong style="color:var(--danger)">kayma.</strong></div></div>
+  </div>
+</section>
+
+<!-- 8: THE FIX -->
+<section class="scene">
+  <div class="scene-header">
+    <div class="scene-num">08 <span class="dot">·</span> <span class="label">çözüm</span></div>
+    <div class="scene-meta">yanlış vs doğru kod</div>
+  </div>
+  <h2>çözüm: aradaki <span class="accent">4 satır</span></h2>
+  <p class="lead" style="margin-bottom: 14px; font-size: 16px;">
+    Aşağıda iki versiyon yan yana: native gönderen yanlış kod, küçültüp ölçeklendiren doğru kod.
+  </p>
+  <div class="code">
+    <div><span class="label bad">YANLIŞ</span> <span class="com"># native gönder, API içeride küçültsün — sen farkına varmazsın</span></div>
+    <div class="bad"><span class="ln">1</span><span class="kw">display_width_px</span>=<span class="str">native_w</span>  <span class="com"># API'a "3024 yolladım" diyorsun</span></div>
+    <div class="bad"><span class="ln">2</span>pyautogui.<span class="kw">click</span>(x, y)  <span class="com"># gelen koordinatı doğrudan tıklıyorsun</span></div>
+    <div style="height: 12px;"></div>
+    <div><span class="label good">DOĞRU</span> <span class="com"># sen küçült, ölçeği sen biliyorsun, kontrol sende</span></div>
+    <div class="good"><span class="ln">1</span><span class="str">resized</span> = screenshot.<span class="kw">resize</span>((<span class="num">1280</span>, <span class="num">720</span>))  <span class="com"># önce küçült</span></div>
+    <div class="good"><span class="ln">2</span><span class="kw">display_width_px</span>=<span class="num">1280</span>  <span class="com"># API'a gerçek boyutu söyle</span></div>
+    <div class="good"><span class="ln">3</span><span class="str">screen_x</span> = api_x * (logical_w / <span class="num">1280</span>)  <span class="com"># koordinatı geri ölçekle</span></div>
+    <div class="good"><span class="ln">4</span>pyautogui.<span class="kw">click</span>(<span class="str">screen_x</span>, <span class="str">screen_y</span>)  <span class="com"># doğru noktaya tıkla</span></div>
+  </div>
+  <div class="pull">
+    "Screenshot çözünürlük kontrolü muhtemelen en yüksek etkili tek optimizasyon —
+    diğer her ayardan daha çok iş yapıyor."
+    <span class="src">— ANTHROPIC BEST PRACTICES, 2025</span>
+  </div>
+</section>
+
+<!-- 9: TWO DETAILS -->
+<section class="scene">
+  <div class="scene-header">
+    <div class="scene-num">09 <span class="dot">·</span> <span class="label">ince ayar</span></div>
+    <div class="scene-meta">çözünürlük dışında iki şey daha</div>
+  </div>
+  <h2>iki ufak detay — <span class="accent">kaçırma</span></h2>
+  <p class="lead" style="margin-bottom: 10px; font-size: 16px;">
+    Çözünürlüğü düzelttin, hâlâ ufak kaymalar varsa kalan iki sebep büyük ihtimalle bunlar:
+  </p>
+  <div class="numlist">
+    <div class="item">
+      <div class="n">1</div>
+      <div class="body">
+        <div class="title">mesajda metni resimden önce koy</div>
+        <div class="desc">
+          API'a istek yollarken "şu butona tıkla" metni, ekran görüntüsünden önce gelmeli.
+          Claude resme bakarken ne aradığını biliyor olursa doğruluğu %10-15 artıyor.
+        </div>
+        <div class="extra">content: [{"type": "text", ...}, {"type": "image", ...}]</div>
+      </div>
+    </div>
+    <div class="item">
+      <div class="n">2</div>
+      <div class="body">
+        <div class="title">macOS Retina tuzağı</div>
+        <div class="desc">
+          ImageGrab fiziksel pikseli verir (3024×1964), pyautogui mantıksal kullanır (1512×982).
+          Bu 2× farkı dikkate almazsan tıklaman ekranın yarısına gider, bazen dışına bile çıkar.
+        </div>
+        <div class="extra">retina_factor = physical_w / logical_w  # macOS'ta genelde 2.0</div>
+      </div>
+    </div>
+  </div>
+  <div class="callout">
+    Bu iki şey + çözünürlük çözümü birleşince <strong>kaymanın %95'i</strong> burada biter.
+    Geri kalan %5 ise gerçekten istisnai durumlar.
+  </div>
+</section>
+
+<!-- 10: MODEL CHOICE -->
+<section class="scene">
+  <div class="scene-header">
+    <div class="scene-num">10 <span class="dot">·</span> <span class="label">model</span></div>
+    <div class="scene-meta">üç model · hangi ne zaman</div>
+  </div>
+  <h2>hangi modeli <span class="accent">seçeyim?</span></h2>
+  <p class="lead" style="margin-bottom: 14px; font-size: 16px;">
+    Aşağıda üç model + thinking effort + tahmini maliyet karşılaştırması. Sonnet 4.6 varsayılan olmalı.
+  </p>
+  <div class="models">
+    <div class="model featured">
+      <div class="name">Sonnet 4.6</div>
+      <div class="when">Tıklama isabetinde en iyi sonuç. Çoğu Computer Use işi için varsayılan seçim.</div>
+      <div class="specs">
+        <div class="spec">thinking<strong>medium</strong></div>
+        <div class="spec">maliyet<strong>$$</strong></div>
+        <div class="spec">hız<strong>orta</strong></div>
+      </div>
+    </div>
+    <div class="model">
+      <div class="name">Opus 4.7</div>
+      <div class="when">Çok adımlı, karmaşık akıl yürütme gerektiren görevler için.</div>
+      <div class="specs">
+        <div class="spec">thinking<strong>high</strong></div>
+        <div class="spec">maliyet<strong>$$$$</strong></div>
+        <div class="spec">hız<strong>yavaş</strong></div>
+      </div>
+    </div>
+    <div class="model">
+      <div class="name">Haiku 4.5</div>
+      <div class="when">Görev basit ve hız kritikse — kalite biraz düşer ama tasarruflu.</div>
+      <div class="specs">
+        <div class="spec">thinking<strong>low</strong></div>
+        <div class="spec">maliyet<strong>$</strong></div>
+        <div class="spec">hız<strong>hızlı</strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="two-col">
+    <p class="lead">
+      <strong class="danger">Max thinking'i kullanmana gerek yok.</strong> UI görevlerinde aşırı düşünmek
+      faydasız, sadece pahalı. Medium genelde high'a yakın isabet verir, yarı maliyetle.
+    </p>
+    <div class="callout success">
+      <strong>Pratik kural:</strong> Sonnet 4.6 + medium ile başla. Doğruluk yetmiyorsa o zaman Opus'a geç.
+    </div>
+  </div>
+</section>
+
+<!-- 11: CONTEXT COST -->
+<section class="scene">
+  <div class="scene-header">
+    <div class="scene-num">11 <span class="dot">·</span> <span class="label">gizli maliyet</span></div>
+    <div class="scene-meta">faturayı görünce şaşırma</div>
+  </div>
+  <h2>kimsenin konuşmadığı <span class="accent">kısım</span></h2>
+  <div class="stat-row">
+    <div class="stat">
+      <div class="num">~1500</div>
+      <div class="sublabel">token / screenshot</div>
+      <div class="label">100 aksiyon sonra context dolu. Cache yönetmezsen fatura 10× şişer.</div>
+    </div>
+    <div style="flex: 1; padding-top: 20px;">
+      <p class="lead">
+        Her ekran görüntüsü token açısından pahalı. Uzun görevlerde context window dolduğu için
+        eski screenshot'ları temizlemen şart.
+        <strong>Ama nasıl temizlediğin faturayı doğrudan etkiliyor.</strong>
+      </p>
+    </div>
+  </div>
+  <p class="lead" style="margin-top: 8px; margin-bottom: 8px; font-size: 14px; color: var(--text-3);">
+    Aşağıda iki yöntem karşılaştırması →
+  </p>
+  <div class="compare">
+    <div class="col bad">
+      <h3>✗ YANLIŞ YÖNTEM</h3>
+      <div class="what">Her aksiyondan sonra 1 eski screenshot silmek</div>
+      <div class="result">Prompt cache her seferinde kırılır → <strong style="color:var(--danger)">maliyet 10× artar</strong></div>
+    </div>
+    <div class="col good">
+      <h3>✓ DOĞRU YÖNTEM</h3>
+      <div class="what">25'i aşınca toplu temizle, son 3'ü tam tut</div>
+      <div class="result">Cache korunur, eskiler placeholder olur → <strong style="color:var(--success)">maliyet stabil</strong></div>
+    </div>
+  </div>
+  <p class="lead">
+    İki seçeneğin var:
+    <strong>(1)</strong> client-side — sen kendi kodunda yukarıdaki doğru yöntemi uyguluyorsun.
+    <strong>(2)</strong> server-side — Anthropic'in yeni <strong class="accent">context-management</strong>
+    header'ını açıyorsun, eski turnları kendisi özetliyor. Sen kontrol etmek zorunda kalmıyorsun.
+  </p>
+</section>
+
+<!-- 12: TEACH MODE -->
+<section class="scene">
+  <div class="scene-header">
+    <div class="scene-num">12 <span class="dot">·</span> <span class="label">gelecek</span></div>
+    <div class="scene-meta">prompt'tan demonstrasyona geçiş</div>
+  </div>
+  <span class="tag-line">PARADİGMA DEĞİŞİMİ</span>
+  <h2>teach mode <span class="accent">— yeni nesil</span></h2>
+  <p class="lead big" style="margin-bottom: 14px;">
+    Claude'a görevi <strong class="danger">kelimelerle anlatmak</strong> yerine —
+    sen <strong class="success">bir kere yap</strong>, sistem izleyip kaydetsin.
+  </p>
+  <p class="lead">
+    Anthropic bunu şu an Claude for Chrome'da test ediyor: tıklamaların, ekran görüntülerin,
+    hatta sesli anlatımın kaydediliyor. Sonra Claude o kaydı rehber alıp aynı görevi
+    senin yerine tekrarlıyor. Üç farklı çalışma modu var:
+  </p>
+  <div class="personas">
+    <div class="persona">
+      <div class="tag">MOD 01 · STRICT</div>
+      <div class="who">birebir kopyala</div>
+      <div class="why">
+        Kayıttaki adımları aynen tekrarlar. UI sabit kaldıkça ideal.
+        En düşük token maliyeti.
+      </div>
+    </div>
+    <div class="persona">
+      <div class="tag">MOD 02 · ADAPTIVE</div>
+      <div class="who">ui değişti? bul</div>
+      <div class="why">
+        Buton yer değiştirmişse benzer öğeyi tespit edip ona tıklıyor.
+        Selenium'un kırıldığı yerde bu çalışıyor.
+      </div>
+    </div>
+    <div class="persona">
+      <div class="tag">MOD 03 · GOAL</div>
+      <div class="who">sonuca odaklan</div>
+      <div class="why">
+        Adımlar serbest, sadece nihai hedefe ulaşmaya çalışıyor.
+        En esnek ama en pahalı seçenek.
+      </div>
+    </div>
+  </div>
+  <div class="callout">
+    <strong>Bence agent geliştirme buraya gidiyor:</strong>
+    prompt yazma çağı yavaş yavaş bitiyor, demonstrasyon kaydetme çağı başlıyor.
+  </div>
+</section>
+
+<!-- 13: TAKEAWAYS -->
+<section class="scene">
+  <div class="scene-header">
+    <div class="scene-num">13 <span class="dot">·</span> <span class="label">özet</span></div>
+    <div class="scene-meta">hatırlanacak 5 madde</div>
+  </div>
+  <h2>özet — <span class="accent">beş madde</span></h2>
+  <p class="lead" style="margin-bottom: 14px; font-size: 16px;">
+    Tüm video tek sayfada: bu beş şeyi yaparsan kayma sorunlarının %95'i biter.
+  </p>
+  <div class="numlist">
+    <div class="item">
+      <div class="n">1</div>
+      <div class="body">
+        <div class="title">screenshot'ları küçült</div>
+        <div class="desc">1280×720 ile başla — Anthropic limitinin altı, API içeride küçültmeye girmiyor.</div>
+        <div class="extra">screenshot.resize((1280, 720), Image.LANCZOS)</div>
+      </div>
+    </div>
+    <div class="item">
+      <div class="n">2</div>
+      <div class="body">
+        <div class="title">metni görselden önce koy</div>
+        <div class="desc">Mesaj sırası önemli. Tıklama doğruluğu %10-15 fark eder.</div>
+        <div class="extra">content: [text_block, image_block]</div>
+      </div>
+    </div>
+    <div class="item">
+      <div class="n">3</div>
+      <div class="body">
+        <div class="title">Sonnet 4.6 + medium thinking</div>
+        <div class="desc">Aksini ispatlamadıkça bu varsayılan olsun. Çoğu görev için yeter.</div>
+        <div class="extra">model: claude-sonnet-4-6 · thinking: medium</div>
+      </div>
+    </div>
+    <div class="item">
+      <div class="n">4</div>
+      <div class="body">
+        <div class="title">context'i toplu temizle</div>
+        <div class="desc">Cache'i koru. Eski screenshot'ları tek tek değil, toplu halde sil.</div>
+        <div class="extra">25'i aşınca eski 20'sini placeholder yap</div>
+      </div>
+    </div>
+    <div class="item">
+      <div class="n">5</div>
+      <div class="body">
+        <div class="title">teach mode'a göz at</div>
+        <div class="desc">Sıradaki nesil agent geliştirme bu yöne gidiyor — prompt yerine demonstrasyon.</div>
+        <div class="extra">şu an Claude for Chrome'da beta</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14: CLOSE -->
+<section class="scene">
+  <div class="scene-header">
+    <div class="scene-num">14 <span class="dot">·</span> <span class="label">kapanış</span></div>
+    <div class="scene-meta">sıradaki video teaser</div>
+  </div>
+  <span class="tag-line">DEVAMI VAR</span>
+  <h2>bir sonraki adım: <span class="accent">sesle</span> kontrol</h2>
+  <div class="two-col">
+    <div>
+      <p class="lead big" style="margin-bottom: 14px;">
+        Mikrofona <strong>"Netflix aç"</strong> diyorum. Claude yapıyor.
+      </p>
+      <p class="lead">
+        Sıradaki video bu sistemi nasıl kurduğumu gösteriyor:
+        Whisper ile ses → metin → Computer Use ile aksiyon, bir de kesinti yönetimi.
+        Bir hafta sonra yayında.
+      </p>
+      <p class="lead" style="margin-top: 20px;">
+        Kaçırmamak için <strong class="accent">abone ol.</strong>
+      </p>
+    </div>
+    <div class="aside">
+      <h4>açıklamadaki linkler</h4>
+      <div class="row"><span class="k">anthropic'in yazısı</span><span class="v">↓</span></div>
+      <div class="row"><span class="k">tüm kod (github)</span><span class="v">↓</span></div>
+      <div class="row"><span class="k">demo dosyaları</span><span class="v">↓</span></div>
+      <div class="row"><span class="k">bir sonraki video</span><span class="v">↓ abone ol</span></div>
+    </div>
+  </div>
+  <p class="lead" style="margin-top: 24px; color: var(--text-3); font-size: 13px;">
+    İzlediğin için teşekkürler. Bir sonraki videoda görüşmek üzere.
+  </p>
+</section>
+
+<script>
+const SELECTORS = [
+  '.scene-header', '.scene h1', '.scene h2', '.scene .subtitle',
+  '.scene .quote', '.scene .lead', '.scene .stat-row',
+  '.scene .loop', '.scene .personas', '.scene .code',
+  '.scene .compare', '.scene .models', '.scene .numlist',
+  '.scene .tag-line', '.scene .two-col', '.scene .timeline',
+  '.scene .fail-grid', '.scene .pull', '.scene .callout',
+  '.scene .not-for'
+];
+
+document.querySelectorAll(SELECTORS.join(',')).forEach(el => el.classList.add('reveal'));
+
+const steps = [];
+document.querySelectorAll('.scene').forEach(scene => {
+  scene.querySelectorAll('.reveal').forEach(el => steps.push({ el, scene }));
+});
+
+let cursor = -1;
+let currentScene = null;
+const progressBar = document.getElementById('progressBar');
+
+function updateProgress() {
+  const pct = ((cursor + 1) / steps.length) * 100;
+  progressBar.style.width = pct + '%';
+}
+
+function advance() {
+  cursor++;
+  if (cursor >= steps.length) { cursor = steps.length - 1; return; }
+  const s = steps[cursor];
+  if (s.scene !== currentScene) {
+    s.scene.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    currentScene = s.scene;
+  }
+  s.el.classList.add('shown');
+  updateProgress();
+}
+
+function back() {
+  if (cursor < 0) return;
+  const s = steps[cursor];
+  s.el.classList.remove('shown');
+  cursor--;
+  if (cursor >= 0) {
+    const prev = steps[cursor];
+    if (prev.scene !== currentScene) {
+      prev.scene.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      currentScene = prev.scene;
+    }
+  }
+  updateProgress();
+}
+
+function resetAll() {
+  document.querySelectorAll('.reveal').forEach(el => el.classList.remove('shown'));
+  cursor = -1;
+  currentScene = null;
+  document.querySelector('.scene').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  updateProgress();
+}
+
+/* ─── Drawing layer ─── */
+const drawCanvas = document.getElementById('draw-canvas');
+const drawCtx = drawCanvas.getContext('2d');
+const drawToolbar = document.getElementById('drawToolbar');
+const drawStatus = document.getElementById('drawStatus');
+
+let drawMode = false;
+let drawColor = '#c97b5a';
+let drawWidth = 3;
+let strokes = [];     // {color, width, points: [{x,y},...]}
+let currentStroke = null;
+
+function resizeCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  drawCanvas.width = innerWidth * dpr;
+  drawCanvas.height = innerHeight * dpr;
+  drawCanvas.style.width = innerWidth + 'px';
+  drawCanvas.style.height = innerHeight + 'px';
+  drawCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  redraw();
+}
+resizeCanvas();
+addEventListener('resize', resizeCanvas);
+
+function redraw() {
+  drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+  drawCtx.lineCap = 'round';
+  drawCtx.lineJoin = 'round';
+  for (const s of strokes) {
+    if (s.points.length < 2) continue;
+    drawCtx.strokeStyle = s.color;
+    drawCtx.lineWidth = s.width;
+    drawCtx.beginPath();
+    drawCtx.moveTo(s.points[0].x, s.points[0].y);
+    for (let i = 1; i < s.points.length; i++) drawCtx.lineTo(s.points[i].x, s.points[i].y);
+    drawCtx.stroke();
+  }
+}
+
+function toggleDraw() {
+  drawMode = !drawMode;
+  document.body.classList.toggle('draw-mode', drawMode);
+  drawToolbar.classList.toggle('on', drawMode);
+  drawStatus.textContent = drawMode ? 'çizim: AÇIK' : 'çizim: kapalı';
+}
+
+function clearDrawing() {
+  strokes = [];
+  redraw();
+}
+
+function undoStroke() {
+  strokes.pop();
+  redraw();
+}
+
+drawCanvas.addEventListener('mousedown', (e) => {
+  if (!drawMode) return;
+  currentStroke = { color: drawColor, width: drawWidth, points: [{ x: e.clientX, y: e.clientY }] };
+  strokes.push(currentStroke);
+});
+drawCanvas.addEventListener('mousemove', (e) => {
+  if (!drawMode || !currentStroke) return;
+  currentStroke.points.push({ x: e.clientX, y: e.clientY });
+  redraw();
+});
+drawCanvas.addEventListener('mouseup', () => { currentStroke = null; });
+drawCanvas.addEventListener('mouseleave', () => { currentStroke = null; });
+
+document.querySelectorAll('.draw-toolbar .swatch').forEach(sw => {
+  sw.addEventListener('click', () => {
+    document.querySelectorAll('.draw-toolbar .swatch').forEach(s => s.classList.remove('active'));
+    sw.classList.add('active');
+    drawColor = sw.dataset.color;
+    if (!drawMode) toggleDraw();
+  });
+});
+document.getElementById('clearBtn').addEventListener('click', clearDrawing);
+document.getElementById('undoBtn').addEventListener('click', undoStroke);
+
+/* ─── Keyboard ─── */
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyD') { e.preventDefault(); toggleDraw(); return; }
+  if (e.code === 'KeyC' && drawMode) { e.preventDefault(); clearDrawing(); return; }
+  if (e.code === 'KeyZ' && drawMode) { e.preventDefault(); undoStroke(); return; }
+
+  // Draw mode: block navigation keys (space/arrows) so they don't advance
+  if (drawMode && (e.code === 'Space' || e.code === 'ArrowRight' || e.code === 'ArrowLeft')) {
+    e.preventDefault();
+    return;
+  }
+
+  if (e.code === 'Space' || e.code === 'ArrowRight') { e.preventDefault(); advance(); }
+  else if (e.code === 'ArrowLeft') { e.preventDefault(); back(); }
+  else if (e.code === 'KeyR') { e.preventDefault(); resetAll(); }
+});
+
+document.addEventListener('click', (e) => {
+  if (drawMode) return;  // çizim modunda click = çizim başlangıcı
+  if (e.target.closest('a, input, button, .swatch, .ctrl, .draw-toolbar')) return;
+  advance();
+});
+</script>
+</body>
+</html>

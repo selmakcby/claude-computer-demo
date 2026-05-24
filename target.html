@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Claude Test</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0a0a0a;
+      height: 100vh;
+      font-family: 'SF Pro', sans-serif;
+      position: relative;
+      overflow: hidden;
+    }
+    #submit-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 14px 36px;
+      font-size: 18px;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(59, 130, 246, 0.4);
+      font-weight: 600;
+    }
+    #submit-btn:hover { background: #2563eb; }
+    #result {
+      position: fixed;
+      top: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #22c55e;
+      font-size: 32px;
+      font-weight: bold;
+      text-shadow: 0 0 20px rgba(34, 197, 94, 0.5);
+    }
+    .marker {
+      position: fixed;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.5);
+      border: 3px solid #ef4444;
+      box-shadow: 0 0 30px rgba(239, 68, 68, 0.8);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      animation: pop 0.4s ease-out forwards;
+    }
+    @keyframes pop {
+      0%   { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+      40%  { transform: translate(-50%, -50%) scale(1.6); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
+    }
+    .crosshair {
+      position: fixed;
+      width: 1px;
+      height: 100vh;
+      background: rgba(239, 68, 68, 0.2);
+      pointer-events: none;
+      top: 0;
+    }
+    .crosshair.h {
+      width: 100vw;
+      height: 1px;
+      left: 0;
+      top: 0;
+    }
+    #status {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #6b7280;
+      font-family: 'SF Mono', monospace;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <button id="submit-btn"
+          onclick="document.getElementById('result').innerText='TIKLANDI ✓'; this.style.background='#22c55e';">
+    Submit
+  </button>
+  <div id="result"></div>
+  <div id="status">Click markers visible — red dot = where click landed</div>
+
+  <script>
+    document.body.addEventListener('click', (e) => {
+      const m = document.createElement('div');
+      m.className = 'marker';
+      m.style.left = e.clientX + 'px';
+      m.style.top = e.clientY + 'px';
+      document.body.appendChild(m);
+
+      const v = document.createElement('div');
+      v.className = 'crosshair';
+      v.style.left = e.clientX + 'px';
+      document.body.appendChild(v);
+
+      const h = document.createElement('div');
+      h.className = 'crosshair h';
+      h.style.top = e.clientY + 'px';
+      document.body.appendChild(h);
+
+      setTimeout(() => { v.remove(); h.remove(); }, 2000);
+    });
+  </script>
+</body>
+</html>

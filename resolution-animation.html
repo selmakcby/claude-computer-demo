@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Computer Use — Çözünürlük × Yoğunluk</title>
+<style>
+:root {
+  --bg: #ede9d8;
+  --bg-card: #f5f1e3;
+  --bg-deep: #d8d3c0;
+  --text: #1a1a1a;
+  --text-2: #4a4842;
+  --text-3: #7d7a72;
+  --text-4: #afaba0;
+  --border: rgba(26, 26, 26, 0.08);
+  --border-strong: rgba(26, 26, 26, 0.14);
+  --accent: #c97b5a;
+  --accent-deep: #a85e3f;
+  --accent-soft: rgba(201, 123, 90, 0.12);
+  --accent-glow: rgba(201, 123, 90, 0.35);
+  --danger: #b8473d;
+  --danger-soft: rgba(184, 71, 61, 0.12);
+  --success: #6b8e5a;
+  --success-soft: rgba(107, 142, 90, 0.12);
+  --mono: 'SF Mono', 'Menlo', 'Monaco', 'JetBrains Mono', 'Courier New', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  height: 100vh;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(201, 123, 90, 0.06) 0%, transparent 45%),
+    radial-gradient(circle at 88% 82%, rgba(168, 94, 63, 0.05) 0%, transparent 45%);
+  pointer-events: none;
+  z-index: 0;
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 200;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+.stage {
+  position: relative;
+  z-index: 5;
+  height: 100vh;
+  padding: 45px 70px 30px;
+  display: flex;
+  flex-direction: column;
+  max-width: 1700px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.scene-num { font-size: 12px; color: var(--text-3); letter-spacing: 0.15em; }
+.scene-num .dot { color: var(--accent); margin: 0 6px; }
+.scene-num .label { color: var(--text-2); }
+.meta { font-size: 11px; color: var(--text-3); letter-spacing: 0.12em; }
+
+h1 {
+  font-size: 38px;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+h1 .accent { color: var(--accent); }
+.subtitle {
+  font-size: 14px;
+  color: var(--text-2);
+  margin-bottom: 22px;
+  max-width: 1100px;
+}
+
+/* main area: receipt on left, resolution panel on right */
+.canvas-wrap {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 36px;
+  align-items: center;
+}
+
+.frame {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  height: 540px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  box-shadow:
+    0 30px 60px -20px rgba(26, 26, 26, 0.18),
+    0 1px 0 rgba(255, 255, 255, 0.5) inset,
+    0 0 0 1px var(--border-strong);
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.chrome {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px;
+  background: var(--bg-deep);
+  border-bottom: 1px solid var(--border);
+}
+.chrome .dots { display: flex; gap: 6px; }
+.chrome .cdot { width: 11px; height: 11px; border-radius: 50%; }
+.chrome .cdot:nth-child(1) { background: #e8736b; }
+.chrome .cdot:nth-child(2) { background: #e9b850; }
+.chrome .cdot:nth-child(3) { background: #7eb56a; }
+.chrome .url {
+  flex: 1; font-size: 11px; color: var(--text-3);
+  background: var(--bg-card);
+  padding: 5px 12px; border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+/* receipt — what the model sees */
+.receipt-wrap {
+  position: relative;
+  height: calc(100% - 41px);
+  padding: 22px 30px;
+  overflow: hidden;
+}
+.receipt {
+  background: #fefcf3;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 22px 24px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  font-size: 12px;
+  color: var(--text-2);
+  position: relative;
+  transform-origin: center center;
+  will-change: filter, transform;
+}
+.receipt .head {
+  text-align: center;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text);
+  letter-spacing: 0.04em;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px dashed var(--border-strong);
+}
+.receipt .head .sub {
+  display: block;
+  font-weight: 400;
+  color: var(--text-3);
+  font-size: 10px;
+  margin-top: 3px;
+  letter-spacing: 0.06em;
+}
+.receipt .row {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.receipt .row .price { font-variant-numeric: tabular-nums; color: var(--text-2); }
+.receipt .sep {
+  border-top: 1px dashed var(--border-strong);
+  margin: 6px 0;
+}
+.receipt .total {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 8px;
+  margin-top: 6px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text);
+  border-top: 1.5px solid var(--text);
+}
+.receipt .footer-line {
+  text-align: center;
+  font-size: 9px;
+  color: var(--text-3);
+  margin-top: 10px;
+  letter-spacing: 0.1em;
+}
+
+/* uncertainty zone — the model's "where to click" guess */
+.uncertainty {
+  position: absolute;
+  left: 0; top: 0;
+  width: 60px;
+  height: 60px;
+  margin-left: -30px;
+  margin-top: -30px;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(201, 123, 90, 0.35) 0%,
+    rgba(201, 123, 90, 0.18) 50%,
+    rgba(201, 123, 90, 0) 100%);
+  border: 1.5px dashed var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.crosshair {
+  position: absolute;
+  left: 0; top: 0;
+  width: 40px; height: 40px;
+  margin-left: -20px; margin-top: -20px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+.crosshair svg { width: 100%; height: 100%; }
+.crosshair line { stroke: var(--accent); stroke-width: 1.5; }
+.crosshair circle { fill: var(--accent); }
+
+/* click result marker */
+.marker {
+  position: absolute;
+  left: 0; top: 0;
+  width: 38px; height: 38px;
+  margin-left: -19px; margin-top: -19px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  opacity: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+.marker.ok  { background: var(--success); box-shadow: 0 8px 18px -4px rgba(107, 142, 90, 0.55); }
+.marker.bad { background: var(--danger);  box-shadow: 0 8px 18px -4px rgba(184, 71, 61, 0.5); }
+
+/* RIGHT panel: resolution dial + caption */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 4px 4px;
+}
+
+.dial-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 22px 24px;
+  box-shadow: 0 4px 18px -8px rgba(26,26,26,0.12);
+}
+.dial-card .lbl {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--text-3);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.dial-card .val {
+  font-size: 34px;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+  color: var(--accent-deep);
+  margin-bottom: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.dial-card .val .x { color: var(--text-4); margin: 0 4px; font-weight: 400; }
+.dial-card .bar {
+  position: relative;
+  height: 8px;
+  background: var(--bg-deep);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.dial-card .bar .fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 100%;
+  background: linear-gradient(90deg, var(--danger) 0%, var(--warn-yellow,#f2c94c) 50%, var(--success) 100%);
+  border-radius: 4px;
+  transform-origin: left center;
+}
+.dial-card .scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: var(--text-3);
+  margin-top: 6px;
+  letter-spacing: 0.05em;
+}
+
+.caption-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 18px 22px;
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.55;
+}
+.caption-card.bad {
+  border-left-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--text);
+}
+.caption-card.ok {
+  border-left-color: var(--success);
+  background: var(--success-soft);
+  color: var(--text);
+}
+.caption-card .hd {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.caption-card.bad .hd { color: var(--danger); }
+.caption-card.ok .hd  { color: var(--success); }
+.caption-card .hd.neutral { color: var(--accent-deep); }
+
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.metric {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.metric .k {
+  font-size: 9px;
+  color: var(--text-3);
+  letter-spacing: 0.16em;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.metric .v {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.metric .v.bad  { color: var(--danger); }
+.metric .v.ok   { color: var(--success); }
+.metric .v.warn { color: #d4a72c; }
+
+/* footer */
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-3);
+  letter-spacing: 0.08em;
+  margin-top: 18px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 11px;
+}
+.pill .k { color: var(--text-3); }
+.pill .v { color: var(--accent-deep); font-weight: 600; }
+.footer .group { display: flex; gap: 12px; }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <div class="header">
+    <div class="scene-num">07 <span class="dot">·</span> <span class="label">ÇÖZÜNÜRLÜK × YOĞUNLUK</span></div>
+    <div class="meta">model uzayında 1 piksel = ekranda 2-3 piksel hata</div>
+  </div>
+
+  <h1>iki problem <span class="accent">birbirini katlıyor</span></h1>
+  <div class="subtitle">
+    Düşük çözünürlük yazıyı bulanıklaştırır. Yoğun düzen satırları birbirine yapıştırır. İkisi birden = model komşu satırlardan birini seçer.
+  </div>
+
+  <div class="canvas-wrap">
+
+    <div class="frame">
+      <div class="chrome">
+        <div class="dots"><span class="cdot"></span><span class="cdot"></span><span class="cdot"></span></div>
+        <div class="url">expense-tracker.app / receipts / 2026-05-23</div>
+      </div>
+
+      <div class="receipt-wrap">
+        <div class="receipt" id="receipt">
+          <div class="head">
+            ESPRESSO BAR
+            <span class="sub">31 Caddesi · 23.05.2026 · 14:32</span>
+          </div>
+          <div class="row"><span>Latte (büyük)</span><span class="price">$4.50</span></div>
+          <div class="row"><span>Cappuccino</span><span class="price">$4.00</span></div>
+          <div class="row"><span>Espresso doppio</span><span class="price">$3.25</span></div>
+          <div class="row"><span>Croissant (badem)</span><span class="price">$5.75</span></div>
+          <div class="row"><span>Avokado tost</span><span class="price">$9.50</span></div>
+          <div class="row"><span>Filtre kahve refill</span><span class="price">$1.50</span></div>
+          <div class="row"><span>Sade su (500ml)</span><span class="price">$2.00</span></div>
+          <div class="sep"></div>
+          <div class="row" id="rowSubtotal"><span>Ara toplam</span><span class="price">$30.50</span></div>
+          <div class="row"><span>KDV (%18)</span><span class="price">$5.49</span></div>
+          <div class="row"><span>Servis (%10)</span><span class="price">$3.05</span></div>
+          <div class="total" id="rowTotal"><span>TOPLAM</span><span class="price">$39.04</span></div>
+          <div class="footer-line">— TEŞEKKÜRLER —</div>
+        </div>
+
+        <div class="uncertainty" id="uncertainty"></div>
+        <div class="crosshair" id="crosshair">
+          <svg viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="11" fill="none" stroke="#c97b5a" stroke-width="1.2"/>
+            <line x1="0"  y1="20" x2="14" y2="20"/>
+            <line x1="26" y1="20" x2="40" y2="20"/>
+            <line x1="20" y1="0"  x2="20" y2="14"/>
+            <line x1="20" y1="26" x2="20" y2="40"/>
+            <circle cx="20" cy="20" r="1.8"/>
+          </svg>
+        </div>
+        <div class="marker bad" id="markerBad">✕</div>
+        <div class="marker ok"  id="markerOk">✓</div>
+      </div>
+    </div>
+
+    <div class="side">
+
+      <div class="dial-card">
+        <div class="lbl">GİRİŞ ÇÖZÜNÜRLÜĞÜ</div>
+        <div class="val"><span id="resW">1280</span><span class="x">×</span><span id="resH">720</span></div>
+        <div class="bar"><div class="fill" id="resBar"></div></div>
+        <div class="scale">
+          <span>640</span><span>960</span><span>1280</span><span>1568</span>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="k">METİN YÜKSEKLİĞİ</div>
+          <div class="v" id="textPx">12px</div>
+        </div>
+        <div class="metric">
+          <div class="k">HATA YARIÇAPI</div>
+          <div class="v" id="errorPx">~3px</div>
+        </div>
+      </div>
+
+      <div class="caption-card" id="caption">
+        <div class="hd neutral" id="captionHd">TATLI NOKTA</div>
+        <div id="captionBody">~1280px civarı: yazılar okunaklı, koordinat hassas, token maliyeti makul.</div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <div class="group">
+      <span class="pill"><span class="k">Anthropic önerisi:</span> <span class="v">1280–1568 px geniş</span></span>
+      <span class="pill"><span class="k">altında:</span> <span class="v">detay kaybı</span></span>
+      <span class="pill"><span class="k">üstünde:</span> <span class="v">token israfı + doğruluk düşüşü</span></span>
+    </div>
+    <div class="group">
+      <span class="pill"><span class="k">prensip:</span> <span class="v">yoğun UI = yüksek çözünürlüğe ihtiyaç</span></span>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+(function() {
+  const receipt     = document.getElementById('receipt');
+  const rowTotal    = document.getElementById('rowTotal');
+  const rowSubtotal = document.getElementById('rowSubtotal');
+  const uncertainty = document.getElementById('uncertainty');
+  const crosshair   = document.getElementById('crosshair');
+  const markerOk    = document.getElementById('markerOk');
+  const markerBad   = document.getElementById('markerBad');
+  const resW        = document.getElementById('resW');
+  const resH        = document.getElementById('resH');
+  const resBar      = document.getElementById('resBar');
+  const textPx      = document.getElementById('textPx');
+  const errorPx     = document.getElementById('errorPx');
+  const caption     = document.getElementById('caption');
+  const captionHd   = document.getElementById('captionHd');
+  const captionBody = document.getElementById('captionBody');
+
+  gsap.defaults({ ease: 'power2.out', duration: 0.5 });
+
+  function centerOf(el) {
+    const r = el.getBoundingClientRect();
+    const pr = receipt.parentElement.getBoundingClientRect();
+    return {
+      x: r.left - pr.left + r.width / 2,
+      y: r.top  - pr.top  + r.height / 2
+    };
+  }
+
+  function resetAll() {
+    gsap.set(receipt, { filter: 'blur(0px)', scale: 1 });
+    gsap.set(uncertainty, { opacity: 0, scale: 1 });
+    gsap.set(crosshair, { opacity: 0 });
+    gsap.set([markerOk, markerBad], { opacity: 0, scale: 0.5 });
+    gsap.set(resBar, { scaleX: 1 });
+    resW.textContent = '1280';
+    resH.textContent = '720';
+    textPx.textContent = '12px';
+    errorPx.textContent = '~3px';
+    caption.className = 'caption-card';
+    captionHd.className = 'hd neutral';
+    captionHd.textContent = 'TATLI NOKTA';
+    captionBody.textContent = '~1280px civarı: yazılar okunaklı, koordinat hassas, token maliyeti makul.';
+  }
+
+  // tween a numeric value visible to the user
+  function setRes(w, h) {
+    resW.textContent = w;
+    resH.textContent = h;
+  }
+
+  function build() {
+    resetAll();
+
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.6 });
+
+    // === 0–1.5s : SHARP, ON TARGET ===
+    const totalC = centerOf(rowTotal);
+    tl.set(uncertainty, { x: totalC.x, y: totalC.y, scale: 1 })
+      .to(uncertainty, { opacity: 0.85, duration: 0.4 }, 0.4)
+      .set(crosshair, { x: totalC.x, y: totalC.y })
+      .to(crosshair, { opacity: 1, duration: 0.3 }, 0.6)
+      .set(markerOk, { x: totalC.x + 80, y: totalC.y })
+      .to(markerOk, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(2)' }, 1.0);
+
+    // === 1.5s : START DEGRADING RESOLUTION ===
+    // hide ok marker first
+    tl.to(markerOk, { opacity: 0, scale: 0.6, duration: 0.3 }, 1.55);
+
+    // resolution dial drops
+    const resTween = { w: 1280 };
+    tl.to(resTween, {
+      w: 480,
+      duration: 2.5,
+      ease: 'power1.inOut',
+      onUpdate: () => {
+        const w = Math.round(resTween.w);
+        const h = Math.round(w * 9 / 16);
+        setRes(w, h);
+        // bar fills from right
+        const ratio = (w - 480) / (1280 - 480);
+        gsap.set(resBar, { scaleX: ratio });
+        // text height drops linearly
+        const tp = (w / 1280 * 12).toFixed(1);
+        textPx.textContent = tp + 'px';
+        // error radius grows as resolution drops
+        const err = (3 + (1 - ratio) * 12).toFixed(0);
+        errorPx.textContent = '~' + err + 'px';
+      }
+    }, 1.7);
+
+    // receipt blurs + shrinks slightly (mimics downsample)
+    tl.to(receipt, {
+      filter: 'blur(2.2px)',
+      scale: 0.985,
+      duration: 2.5,
+      ease: 'power1.inOut'
+    }, 1.7);
+
+    // uncertainty zone grows — drifts upward (between subtotal and total)
+    const subC = centerOf(rowSubtotal);
+    const midY = (subC.y + totalC.y) / 2;
+    tl.to(uncertainty, {
+      scale: 3.2,
+      x: totalC.x,
+      y: midY,
+      duration: 2.5,
+      ease: 'power1.inOut'
+    }, 1.7);
+
+    // crosshair wobbles between rows
+    tl.to(crosshair, {
+      y: subC.y,
+      duration: 0.7,
+      ease: 'sine.inOut',
+      repeat: 1,
+      yoyo: true
+    }, 2.4);
+
+    // === 3.7s : CAPTION SHIFTS TO BAD ===
+    tl.call(() => {
+      caption.classList.add('bad');
+      captionHd.className = 'hd';
+      captionHd.textContent = 'PROBLEM';
+      captionBody.textContent = 'düşük çözünürlük × yoğun düzen — hata yarıçapı satır yüksekliğini aştı, model komşu satıra kayıyor.';
+    }, null, 3.7);
+
+    // === 4.2s : WRONG CLICK ===
+    tl.to(crosshair, {
+      y: subC.y,
+      x: subC.x,
+      scale: 0.9,
+      duration: 0.3,
+      ease: 'power2.in'
+    }, 4.2)
+      .set(markerBad, { x: subC.x, y: subC.y })
+      .to(markerBad, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(2)' }, 4.5)
+      .fromTo(rowSubtotal,
+        { backgroundColor: 'rgba(184, 71, 61, 0)' },
+        { backgroundColor: 'rgba(184, 71, 61, 0.18)', duration: 0.3, yoyo: true, repeat: 1 },
+        4.5);
+
+    // hold the bad state
+    tl.to({}, { duration: 1.0 }, 5.2);
+
+    // === 6.3s : RESTORE RESOLUTION ===
+    tl.to(markerBad, { opacity: 0, scale: 0.5, duration: 0.35 }, 6.3);
+    tl.to(receipt, { filter: 'blur(0px)', scale: 1, duration: 1.0, ease: 'power2.out' }, 6.3);
+    const resBack = { w: 480 };
+    tl.to(resBack, {
+      w: 1280,
+      duration: 1.0,
+      ease: 'power2.out',
+      onUpdate: () => {
+        const w = Math.round(resBack.w);
+        const h = Math.round(w * 9 / 16);
+        setRes(w, h);
+        const ratio = (w - 480) / (1280 - 480);
+        gsap.set(resBar, { scaleX: ratio });
+        textPx.textContent = (w / 1280 * 12).toFixed(1) + 'px';
+        errorPx.textContent = '~' + Math.round(3 + (1 - ratio) * 12) + 'px';
+      }
+    }, 6.3);
+
+    // uncertainty zone shrinks back onto Total row
+    tl.to(uncertainty, {
+      scale: 1,
+      x: totalC.x,
+      y: totalC.y,
+      duration: 1.0,
+      ease: 'power2.out'
+    }, 6.3);
+
+    // crosshair returns
+    tl.to(crosshair, {
+      x: totalC.x,
+      y: totalC.y,
+      scale: 1,
+      duration: 0.9,
+      ease: 'power2.inOut'
+    }, 6.4);
+
+    // === 7.5s : CORRECT CLICK ===
+    tl.call(() => {
+      caption.classList.remove('bad');
+      caption.classList.add('ok');
+      captionHd.className = 'hd';
+      captionHd.textContent = 'ÇÖZÜM';
+      captionBody.textContent = 'doğru çözünürlük + yeterli kontrast — model satırı net görüyor, koordinat tam isabet.';
+    }, null, 7.4);
+
+    tl.to(markerOk, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(2)' }, 7.6)
+      .fromTo(rowTotal,
+        { backgroundColor: 'rgba(107, 142, 90, 0)' },
+        { backgroundColor: 'rgba(107, 142, 90, 0.16)', duration: 0.3, yoyo: true, repeat: 1 },
+        7.6);
+
+    // hold then fade for repeat
+    tl.to([uncertainty, crosshair, markerOk], { opacity: 0, duration: 0.45 }, 9.0)
+      .call(() => {
+        caption.classList.remove('ok');
+        captionHd.className = 'hd neutral';
+        captionHd.textContent = 'TATLI NOKTA';
+        captionBody.textContent = '~1280px civarı: yazılar okunaklı, koordinat hassas, token maliyeti makul.';
+      }, null, 9.3);
+
+    return tl;
+  }
+
+  let masterTl;
+
+  const mm = gsap.matchMedia();
+  mm.add({
+    motionOK: '(prefers-reduced-motion: no-preference)',
+    motionReduce: '(prefers-reduced-motion: reduce)'
+  }, (context) => {
+    if (context.conditions.motionReduce) {
+      resetAll();
+      const totalC = centerOf(rowTotal);
+      gsap.set(uncertainty, { x: totalC.x, y: totalC.y, opacity: 0.8 });
+      gsap.set(crosshair,   { x: totalC.x, y: totalC.y, opacity: 1 });
+      return;
+    }
+    masterTl = build();
+    return () => { if (masterTl) masterTl.kill(); };
+  });
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (masterTl) masterTl.kill();
+      mm.revert();
+      mm.add({
+        motionOK: '(prefers-reduced-motion: no-preference)',
+        motionReduce: '(prefers-reduced-motion: reduce)'
+      }, (context) => {
+        if (context.conditions.motionReduce) { resetAll(); return; }
+        masterTl = build();
+      });
+    }, 200);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (!masterTl) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      masterTl.paused() ? masterTl.play() : masterTl.pause();
+    } else if (e.key === 'r' || e.key === 'R') {
+      masterTl.restart();
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,27 @@
+# secrets
+.env
+*.key
+
+# python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# os
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/
+.idea/
+*.swp
+
+# personal working files (kept locally, not shipped)
+konusma-metni.html
+script-notes.html
+diagram-content.md
+thumbnail.html

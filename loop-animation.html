@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Computer Use — Döngü</title>
+<style>
+:root {
+  --bg: #ede9d8;
+  --bg-card: #f5f1e3;
+  --bg-deep: #d8d3c0;
+  --text: #1a1a1a;
+  --text-2: #4a4842;
+  --text-3: #7d7a72;
+  --text-4: #afaba0;
+  --border: rgba(26, 26, 26, 0.08);
+  --border-strong: rgba(26, 26, 26, 0.14);
+  --accent: #c97b5a;
+  --accent-deep: #a85e3f;
+  --accent-soft: rgba(201, 123, 90, 0.12);
+  --accent-glow: rgba(201, 123, 90, 0.35);
+  --success: #6b8e5a;
+  --mono: 'SF Mono', 'Menlo', 'Monaco', 'JetBrains Mono', 'Courier New', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  height: 100vh;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(201, 123, 90, 0.06) 0%, transparent 45%),
+    radial-gradient(circle at 88% 82%, rgba(168, 94, 63, 0.05) 0%, transparent 45%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.stage {
+  position: relative;
+  z-index: 5;
+  height: 100vh;
+  padding: 60px 90px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 28px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+.scene-num {
+  font-size: 12px;
+  color: var(--text-3);
+  letter-spacing: 0.15em;
+  font-weight: 500;
+}
+.scene-num .dot { color: var(--accent); margin: 0 6px; }
+.scene-num .label { color: var(--text-2); }
+
+.meta {
+  font-size: 11px;
+  color: var(--text-3);
+  letter-spacing: 0.12em;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.meta .live-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 0 var(--success);
+}
+
+h1 {
+  font-size: 62px;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+h1 .accent { color: var(--accent); }
+
+.subtitle {
+  font-size: 17px;
+  color: var(--text-2);
+  margin-bottom: 50px;
+  max-width: 900px;
+}
+.subtitle strong { color: var(--text); font-weight: 600; }
+
+.flow {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 36px;
+  align-items: stretch;
+  margin-bottom: 50px;
+}
+
+.card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px 22px 24px;
+  min-height: 200px;
+  z-index: 2;
+  will-change: transform;
+}
+
+.card .step-tag {
+  font-size: 11px;
+  color: var(--text-3);
+  letter-spacing: 0.16em;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+.card .step-tag .n { color: var(--accent); }
+
+.card h3 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+
+.card p {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.55;
+  margin-bottom: 16px;
+}
+
+.card .footer-row {
+  position: absolute;
+  bottom: 16px;
+  left: 22px;
+  right: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  font-size: 11px;
+  color: var(--text-3);
+  letter-spacing: 0.05em;
+}
+
+.card .glyph {
+  font-size: 13px;
+  color: var(--accent);
+  opacity: 0.65;
+}
+
+/* arrows between cards */
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 16px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.arrow svg { width: 100%; height: 100%; overflow: visible; }
+.arrow .arrow-line { stroke: var(--text-3); stroke-width: 1.5; opacity: 0.45; }
+.arrow .arrow-head { fill: var(--text-3); opacity: 0.45; }
+
+.arrow.a1 { left: calc(25% - 18px); }
+.arrow.a2 { left: calc(50% - 18px); }
+.arrow.a3 { left: calc(75% - 18px); }
+
+/* the moving packet */
+.packet {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  margin-left: -11px;
+  border-radius: 5px;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 var(--accent-glow);
+  z-index: 6;
+  opacity: 0;
+  pointer-events: none;
+}
+.packet::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 2px;
+  background:
+    linear-gradient(180deg,
+      rgba(255,255,255,0.7) 0%,
+      rgba(255,255,255,0.7) 25%,
+      transparent 25%,
+      transparent 35%,
+      rgba(255,255,255,0.5) 35%,
+      rgba(255,255,255,0.5) 50%,
+      transparent 50%,
+      transparent 60%,
+      rgba(255,255,255,0.4) 60%,
+      rgba(255,255,255,0.4) 75%,
+      transparent 75%);
+}
+
+/* big loop-back arrow */
+.loopback {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+}
+.loopback svg {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  overflow: visible;
+}
+.loopback path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 1400;
+  opacity: 0.85;
+}
+.loopback .head {
+  fill: var(--accent);
+  opacity: 0;
+}
+.loopback .label {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--accent-deep);
+  letter-spacing: 0.18em;
+  font-weight: 600;
+  opacity: 0;
+}
+
+/* bottom status */
+.status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-3);
+  letter-spacing: 0.08em;
+}
+.status .group { display: flex; align-items: center; gap: 22px; }
+.status .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 11px;
+}
+.status .pill .k { color: var(--text-3); }
+.status .pill .v { color: var(--accent-deep); font-weight: 600; }
+.status .turn-counter { font-size: 11px; color: var(--text-3); }
+.status .turn-counter .num {
+  display: inline-block;
+  min-width: 22px;
+  color: var(--accent-deep);
+  font-weight: 700;
+  text-align: right;
+}
+
+.status .legend {
+  display: flex;
+  gap: 16px;
+  font-size: 11px;
+}
+.status .legend .item { display: flex; align-items: center; gap: 6px; }
+.status .legend .sq {
+  width: 8px; height: 8px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+/* card active aura layer */
+.card .aura {
+  position: absolute;
+  inset: -2px;
+  border-radius: 16px;
+  border: 1.5px solid transparent;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* scan line for OKU card */
+.card .scan {
+  position: absolute;
+  left: 6%; right: 6%;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    var(--accent) 50%,
+    transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 2px;
+}
+
+/* ripple for UYGULA card */
+.card .ripple {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 10px; height: 10px;
+  margin-left: -5px; margin-top: -5px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <div class="header">
+    <div class="scene-num">
+      05 <span class="dot">·</span> <span class="label">AKIŞ</span>
+    </div>
+    <div class="meta">
+      <span>her aksiyon 4 adımdan oluşuyor</span>
+      <span class="live-dot" id="live-dot"></span>
+    </div>
+  </div>
+
+  <h1>döngü <span class="accent">nasıl işliyor?</span></h1>
+  <div class="subtitle">
+    Bir görev (örn: "form doldur") tipik olarak <strong>6&ndash;12 turdan</strong> oluşuyor. Her tur dört adımlı.
+  </div>
+
+  <div class="flow" id="flow">
+
+    <div class="card" data-step="1">
+      <div class="aura"></div>
+      <div class="step-tag"><span class="n">01</span> · YAKALA</div>
+      <h3>ekran görüntüsü al</h3>
+      <p>PIL ile screenshot, PNG'ye çevir, base64'e encode et.</p>
+      <div class="footer-row">
+        <span>~50 ms</span>
+        <span class="glyph">[ img ]</span>
+      </div>
+    </div>
+
+    <div class="card" data-step="2">
+      <div class="aura"></div>
+      <div class="step-tag"><span class="n">02</span> · YOLLA</div>
+      <h3>api'a gönder</h3>
+      <p>Görüntü + görev metni + computer tool tanımı paketlenir.</p>
+      <div class="footer-row">
+        <span>~2 &ndash; 6 sn</span>
+        <span class="glyph">[ POST ]</span>
+      </div>
+    </div>
+
+    <div class="card" data-step="3">
+      <div class="aura"></div>
+      <div class="scan"></div>
+      <div class="step-tag"><span class="n">03</span> · OKU</div>
+      <h3>cevabı çöz</h3>
+      <p>Tool_use bloğunu aç, aksiyon ve koordinat çıkar.</p>
+      <div class="footer-row">
+        <span>~5 ms</span>
+        <span class="glyph">[ parse ]</span>
+      </div>
+    </div>
+
+    <div class="card" data-step="4">
+      <div class="aura"></div>
+      <div class="ripple"></div>
+      <div class="step-tag"><span class="n">04</span> · UYGULA</div>
+      <h3>aksiyonu yap</h3>
+      <p>pyautogui ile tıkla / yaz / kaydır, sonra ekranın güncellenmesini bekle.</p>
+      <div class="footer-row">
+        <span>~1 &ndash; 2 sn</span>
+        <span class="glyph">[ exec ]</span>
+      </div>
+    </div>
+
+    <!-- inline arrows between cards -->
+    <div class="arrow a1">
+      <svg viewBox="0 0 36 16">
+        <line class="arrow-line" x1="2" y1="8" x2="28" y2="8"/>
+        <polygon class="arrow-head" points="28,3 34,8 28,13"/>
+      </svg>
+    </div>
+    <div class="arrow a2">
+      <svg viewBox="0 0 36 16">
+        <line class="arrow-line" x1="2" y1="8" x2="28" y2="8"/>
+        <polygon class="arrow-head" points="28,3 34,8 28,13"/>
+      </svg>
+    </div>
+    <div class="arrow a3">
+      <svg viewBox="0 0 36 16">
+        <line class="arrow-line" x1="2" y1="8" x2="28" y2="8"/>
+        <polygon class="arrow-head" points="28,3 34,8 28,13"/>
+      </svg>
+    </div>
+
+    <!-- moving packet -->
+    <div class="packet" id="packet"></div>
+
+    <!-- loop-back arrow drawn between card4 and card1 -->
+    <div class="loopback">
+      <svg id="loopSvg" preserveAspectRatio="none">
+        <path id="loopPath" />
+        <polygon id="loopHead" class="head" points="0,-6 12,0 0,6"/>
+        <text id="loopLabel" class="label" x="50%" y="0" text-anchor="middle">BAŞA DÖN</text>
+      </svg>
+    </div>
+
+  </div>
+
+  <div class="status">
+    <div class="group">
+      <span class="pill"><span class="k">tipik görev:</span> <span class="v">6 &ndash; 12 tur</span></span>
+      <span class="pill"><span class="k">maliyet:</span> <span class="v">$0.10 &ndash; $0.30</span></span>
+      <span class="pill"><span class="k">süre:</span> <span class="v">1 &ndash; 2 dk</span></span>
+    </div>
+    <div class="group">
+      <span class="turn-counter">tur <span class="num" id="turnNum">1</span></span>
+      <div class="legend">
+        <div class="item"><span class="sq"></span><span>aktif adım</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+(function() {
+  const flow = document.getElementById('flow');
+  const cards = gsap.utils.toArray('#flow .card');
+  const arrows = gsap.utils.toArray('#flow .arrow');
+  const packet = document.getElementById('packet');
+  const turnNumEl = document.getElementById('turnNum');
+  const liveDot = document.getElementById('live-dot');
+  const loopPath = document.getElementById('loopPath');
+  const loopHead = document.getElementById('loopHead');
+  const loopLabel = document.getElementById('loopLabel');
+
+  gsap.defaults({ ease: 'power2.out', duration: 0.5 });
+
+  // soft pulse on the "live" indicator
+  gsap.to(liveDot, {
+    boxShadow: '0 0 0 9px rgba(107, 142, 90, 0)',
+    duration: 1.4,
+    repeat: -1,
+    ease: 'power2.out'
+  });
+
+  // compute card center positions in flow-relative coords
+  function cardCenter(card) {
+    const cr = card.getBoundingClientRect();
+    const fr = flow.getBoundingClientRect();
+    return {
+      x: cr.left - fr.left + cr.width / 2,
+      y: cr.top - fr.top + cr.height / 2,
+      left: cr.left - fr.left,
+      right: cr.right - fr.left
+    };
+  }
+
+  // build the loop-back SVG path (right side of card4 → over the top → left side of card1)
+  function buildLoopPath() {
+    const fr = flow.getBoundingClientRect();
+    document.getElementById('loopSvg').setAttribute('viewBox', `0 0 ${fr.width} ${fr.height}`);
+    document.getElementById('loopSvg').setAttribute('width', fr.width);
+    document.getElementById('loopSvg').setAttribute('height', fr.height);
+
+    const c1 = cardCenter(cards[0]);
+    const c4 = cardCenter(cards[3]);
+
+    const startX = c4.right + 10;
+    const startY = c4.y - 30;
+    const endX = c1.left - 10;
+    const endY = c1.y - 30;
+    const arcTop = -36;
+
+    const d = `M ${startX} ${startY}
+               C ${startX + 60} ${arcTop},
+                 ${endX - 60} ${arcTop},
+                 ${endX} ${endY}`;
+    loopPath.setAttribute('d', d);
+
+    const len = loopPath.getTotalLength();
+    loopPath.style.strokeDasharray = len;
+    loopPath.style.strokeDashoffset = len;
+
+    // place label above the arc midpoint
+    const mid = loopPath.getPointAtLength(len / 2);
+    loopLabel.setAttribute('x', mid.x);
+    loopLabel.setAttribute('y', mid.y - 8);
+
+    // arrow head at end
+    loopHead.setAttribute('transform', `translate(${endX - 6} ${endY}) rotate(90)`);
+
+    return len;
+  }
+
+  // reset card to "idle"
+  function resetCards() {
+    gsap.set(cards, {
+      scale: 1,
+      borderColor: 'rgba(26, 26, 26, 0.08)',
+      backgroundColor: '#f5f1e3',
+      boxShadow: '0 0 0 0 rgba(201, 123, 90, 0)'
+    });
+    gsap.set(cards.map(c => c.querySelector('.aura')), { opacity: 0, borderColor: 'transparent' });
+    gsap.set(cards.map(c => c.querySelector('.step-tag .n')), { color: '#c97b5a' });
+    gsap.set(arrows.map(a => a.querySelectorAll('.arrow-line, .arrow-head')), { opacity: 0.45 });
+    gsap.set(packet, { opacity: 0, scale: 1 });
+    gsap.set(cards[2].querySelector('.scan'), { opacity: 0, y: 0 });
+    gsap.set(cards[3].querySelector('.ripple'), { opacity: 0, scale: 1 });
+    gsap.set(loopHead, { opacity: 0 });
+    gsap.set(loopLabel, { opacity: 0 });
+    if (loopPath.getTotalLength) {
+      const len = loopPath.getTotalLength();
+      gsap.set(loopPath, { strokeDashoffset: len });
+    }
+  }
+
+  // light up a card
+  function activateCard(card, tl, at) {
+    const aura = card.querySelector('.aura');
+    tl.to(card, {
+      scale: 1.035,
+      borderColor: '#c97b5a',
+      backgroundColor: '#faf6e9',
+      boxShadow: '0 12px 30px -8px rgba(201, 123, 90, 0.35)',
+      duration: 0.35,
+      ease: 'power3.out'
+    }, at)
+    .to(aura, {
+      opacity: 1,
+      borderColor: 'rgba(201, 123, 90, 0.5)',
+      duration: 0.4
+    }, at)
+    .to(aura, { opacity: 0, duration: 0.6 }, at + 0.4);
+  }
+
+  // dim a card back to idle
+  function deactivateCard(card, tl, at) {
+    tl.to(card, {
+      scale: 1,
+      borderColor: 'rgba(26, 26, 26, 0.08)',
+      backgroundColor: '#f5f1e3',
+      boxShadow: '0 0 0 0 rgba(201, 123, 90, 0)',
+      duration: 0.45,
+      ease: 'power2.out'
+    }, at);
+  }
+
+  // move packet between two cards along the arrow
+  function packetTravel(tl, fromIdx, toIdx, at) {
+    const from = cardCenter(cards[fromIdx]);
+    const to = cardCenter(cards[toIdx]);
+    tl.set(packet, { x: from.x, y: from.y }, at)
+      .to(packet, { opacity: 1, scale: 1, duration: 0.18, ease: 'back.out(2)' }, at)
+      .to(packet, {
+        x: to.x,
+        duration: 0.55,
+        ease: 'power2.inOut'
+      }, at + 0.05)
+      .to(arrows[fromIdx].querySelectorAll('.arrow-line, .arrow-head'),
+         { opacity: 1, duration: 0.25 }, at + 0.05)
+      .to(packet, { opacity: 0, scale: 0.6, duration: 0.18 }, at + 0.6);
+  }
+
+  let masterTl;
+  let turn = 1;
+
+  function build() {
+    resetCards();
+    buildLoopPath();
+
+    const tl = gsap.timeline({
+      repeat: -1,
+      repeatDelay: 0.2,
+      onRepeat: () => {
+        turn += 1;
+        if (turn > 12) turn = 1;
+        gsap.fromTo(turnNumEl,
+          { scale: 1.5, color: '#c97b5a' },
+          { scale: 1, color: '#a85e3f', duration: 0.5, ease: 'back.out(2)' }
+        );
+        turnNumEl.textContent = turn;
+      }
+    });
+
+    // === STEP 1 : YAKALA ===
+    activateCard(cards[0], tl, 0);
+    // screenshot flash overlay
+    tl.fromTo(cards[0], {
+      backgroundColor: '#faf6e9'
+    }, {
+      backgroundColor: '#ffffff',
+      duration: 0.08,
+      yoyo: true, repeat: 1
+    }, 0.05);
+
+    // packet appears at card 1
+    tl.set(packet, { x: cardCenter(cards[0]).x, y: cardCenter(cards[0]).y })
+      .to(packet, {
+        opacity: 1, scale: 1,
+        duration: 0.25, ease: 'back.out(2.5)',
+        boxShadow: '0 0 0 8px rgba(201, 123, 90, 0)'
+      }, 0.35);
+
+    // === transition 1 → 2 ===
+    packetTravel(tl, 0, 1, 0.85);
+    deactivateCard(cards[0], tl, 0.95);
+
+    // === STEP 2 : YOLLA ===
+    activateCard(cards[1], tl, 1.45);
+    // packet "transmits": a quick scale pulse
+    tl.to(packet, {
+      scale: 1.3,
+      duration: 0.15,
+      yoyo: true, repeat: 1,
+      ease: 'power2.out'
+    }, 1.55);
+
+    // === transition 2 → 3 ===
+    packetTravel(tl, 1, 2, 2.15);
+    deactivateCard(cards[1], tl, 2.25);
+
+    // === STEP 3 : OKU ===
+    activateCard(cards[2], tl, 2.75);
+    // scan line sweeps top → bottom of card 3
+    const scan = cards[2].querySelector('.scan');
+    tl.fromTo(scan,
+      { opacity: 0, y: 0 },
+      { opacity: 0.9, y: cards[2].offsetHeight - 4, duration: 0.85, ease: 'power1.inOut' },
+      2.8)
+    .to(scan, { opacity: 0, duration: 0.2 }, 3.55);
+
+    // === transition 3 → 4 ===
+    packetTravel(tl, 2, 3, 3.45);
+    deactivateCard(cards[2], tl, 3.55);
+
+    // === STEP 4 : UYGULA ===
+    activateCard(cards[3], tl, 4.05);
+    // click ripple
+    const ripple = cards[3].querySelector('.ripple');
+    tl.fromTo(ripple,
+      { opacity: 0.8, scale: 0.4 },
+      { opacity: 0, scale: 6, duration: 0.9, ease: 'power2.out' },
+      4.15);
+    tl.to(packet, {
+      opacity: 0, scale: 0.4,
+      duration: 0.3
+    }, 4.3);
+
+    // === LOOP BACK ARROW ===
+    const len = loopPath.getTotalLength();
+    tl.to(loopPath, {
+      strokeDashoffset: 0,
+      duration: 1.1,
+      ease: 'power2.inOut'
+    }, 4.9);
+    tl.to(loopLabel, { opacity: 1, duration: 0.4 }, 5.2);
+    tl.to(loopHead, { opacity: 1, duration: 0.3 }, 5.85);
+
+    // dim all cards as arrow draws
+    tl.to(cards, {
+      scale: 1,
+      borderColor: 'rgba(26, 26, 26, 0.08)',
+      backgroundColor: '#f5f1e3',
+      boxShadow: '0 0 0 0 rgba(201, 123, 90, 0)',
+      duration: 0.5,
+      stagger: 0.04
+    }, 5.0);
+
+    // fade loop arrow out before repeat
+    tl.to([loopPath, loopHead, loopLabel], {
+      opacity: 0,
+      duration: 0.35
+    }, 6.4);
+    tl.set(loopPath, { strokeDashoffset: len, opacity: 0.85 });
+    tl.set([loopHead, loopLabel], { opacity: 0 });
+
+    return tl;
+  }
+
+  // matchMedia for prefers-reduced-motion
+  const mm = gsap.matchMedia();
+  mm.add({
+    motionOK: '(prefers-reduced-motion: no-preference)',
+    motionReduce: '(prefers-reduced-motion: reduce)'
+  }, (context) => {
+    const { motionReduce } = context.conditions;
+    if (motionReduce) {
+      // static, no looping animation — show all cards in idle state
+      resetCards();
+      buildLoopPath();
+      return;
+    }
+    masterTl = build();
+    return () => {
+      if (masterTl) masterTl.kill();
+    };
+  });
+
+  // rebuild geometry on resize (debounced)
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const wasPlaying = masterTl && !masterTl.paused();
+      if (masterTl) masterTl.kill();
+      mm.revert();
+      mm.add({
+        motionOK: '(prefers-reduced-motion: no-preference)',
+        motionReduce: '(prefers-reduced-motion: reduce)'
+      }, (context) => {
+        const { motionReduce } = context.conditions;
+        if (motionReduce) { resetCards(); buildLoopPath(); return; }
+        masterTl = build();
+        if (!wasPlaying) masterTl.pause();
+      });
+    }, 200);
+  });
+
+  // keyboard control: space = play/pause, R = restart
+  window.addEventListener('keydown', (e) => {
+    if (!masterTl) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      masterTl.paused() ? masterTl.play() : masterTl.pause();
+    } else if (e.key === 'r' || e.key === 'R') {
+      turn = 0;
+      masterTl.restart();
+    }
+  });
+
+})();
+</script>
+
+</body>
+</html>
